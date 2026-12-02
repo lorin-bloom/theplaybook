@@ -199,6 +199,32 @@ describe("live path with a fake Anthropic client", () => {
     vi.stubEnv("RESEARCH_PROVIDER", "anthropic");
   }
 
+  it("writes Standard plans at medium effort, and only an opted-in Best plan at high effort", async () => {
+    liveEnv();
+    const fake = fakeClient((params) => (isSearch(params) ? searchMessage("https://acme.example/t", "Q.") : textMessage(mockPlaybook(inputs()))));
+    setAnthropicClientForTests(fake.client);
+    const std = await createPlaybook(inputs({ product: "Tier Std" }), [], visitor());
+    await waitForPlaybook(std.id);
+    const best = await createPlaybook(inputs({ product: "Tier Std", tier: "best" }), [], visitor());
+    expect(best.reused).toBe(false); // the opt-in pass is a separate plan, not the cached standard one
+    await waitForPlaybook(best.id);
+    const writes = fake.calls.filter((c) => !isSearch(c));
+    expect(writes.map((c) => (c.output_config as { effort: string }).effort)).toEqual(["medium", "high"]);
+    expect(writes.map((c) => c.max_tokens)).toEqual([20_000, 28_000]);
+  });
+
+  it("turns a partner brand into a co-marketing brief and a public partner query", async () => {
+    liveEnv();
+    const fake = fakeClient((params) => (isSearch(params) ? searchMessage("https://acme.example/p", "Q.") : textMessage(mockPlaybook(inputs({ partner: "Globex" })))));
+    setAnthropicClientForTests(fake.client);
+    const { id } = await createPlaybook(inputs({ product: "Pair Test", partner: "Globex" }), [], visitor());
+    const p = await waitForPlaybook(id);
+    expect(p.report!.pairing?.partner).toBe("Globex");
+    const writing = JSON.stringify(fake.calls.find((c) => !isSearch(c))!.messages);
+    expect(writing).toContain("Partner brand: Globex");
+    expect(JSON.stringify(fake.calls.filter(isSearch)[0])).toContain("Globex brand partnerships");
+  });
+
   it("researches cheaply, writes the whole playbook in ONE call, and drops invented links", async () => {
     liveEnv();
     const report = mockPlaybook(inputs());
@@ -338,5 +364,40 @@ describe("stale jobs", () => {
     expect(p?.status).toBe("error");
     const [row] = await db.select().from(schema.playbooks).where(eq(schema.playbooks.id, "stalejob1"));
     expect(row.status).toBe("error");
+  });
+});
+
+describe("v11 report fields", () => {
+  it("still reads and exports a playbook saved before v11 (share links keep working)", () => {
+    const legacy = JSON.parse(JSON.stringify(mockPlaybook(inputs())));
+    delete legacy.tracks;
+    delete legacy.qualityCheck;
+    for (const k of ["gap", "alternatives", "check"]) delete legacy.bigIdea[k];
+    delete legacy.launch.check;
+    delete legacy.story.check;
+    for (const c of legacy.channels) delete c.check;
+    const parsed = PlaybookReport.parse(legacy);
+    expect(parsed.bigIdea.alternatives ?? null).toBeNull();
+    const md = playbookToMarkdown(parsed, []);
+    expect(md).toContain("Evidence labels");
+    expect(md).not.toContain("Biggest risk");
+  });
+
+  it("strips invented handles from the gap claim and downgrades it", () => {
+    const r = mockPlaybook(inputs());
+    r.bigIdea.gap = { text: "Gap", status: "verified", sourceRefs: ["L3"] };
+    const { content } = enforceProvenance(r, ["S1"]);
+    expect(content.bigIdea.gap).toEqual({ text: "Gap", status: "hypothesis", sourceRefs: [] });
+  });
+});
+
+describe("productOnly", () => {
+  it("drops a partner the model appended to the product name", async () => {
+    const { productOnly } = await import("@/lib/playbook/schema");
+    const pairing = { partner: "IKEA", fit: "", weBring: "", theyBring: "", ask: "" };
+    expect(productOnly({ productName: "Oatly x IKEA", pairing })).toBe("Oatly");
+    expect(productOnly({ productName: "Oatly × IKEA", pairing })).toBe("Oatly");
+    expect(productOnly({ productName: "Oatly", pairing })).toBe("Oatly");
+    expect(productOnly({ productName: "Oatly x IKEA", pairing: null })).toBe("Oatly x IKEA");
   });
 });

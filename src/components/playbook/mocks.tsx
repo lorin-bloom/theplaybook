@@ -22,7 +22,7 @@ export function MockCreative({ mock, brand, platform }: { mock: Mock; brand: str
     case "short_video":
       return (
         <div className={mock.kind === "short_video" ? "mx-auto w-40" : ""}>
-          <div className={`relative overflow-hidden rounded-md bg-gradient-to-br from-forest-deep via-forest to-forest-mid ${mock.kind === "short_video" ? "aspect-[9/16]" : "aspect-video"}`}>
+          <div className={`relative overflow-hidden rounded-xl bg-gradient-to-br from-night via-night-2 to-teal-deep ${mock.kind === "short_video" ? "aspect-[9/16]" : "aspect-video"}`}>
             <div className="absolute inset-0 flex items-center justify-center">
               <span className="flex size-12 items-center justify-center rounded-full bg-white/95 shadow-lg"><Play className="ml-0.5 size-5 fill-ink text-ink" /></span>
             </div>
@@ -35,7 +35,7 @@ export function MockCreative({ mock, brand, platform }: { mock: Mock; brand: str
       );
     case "email":
       return (
-        <div className="overflow-hidden rounded-md border border-line bg-white text-left">
+        <div className="overflow-hidden rounded-xl border border-line bg-white text-left">
           <div className="flex items-center gap-2 border-b border-line bg-paper px-3 py-2 text-xs text-muted"><Mail className="size-3.5" /> {brand}</div>
           <div className="p-3">
             <div className="text-sm font-semibold">{mock.headline}</div>
@@ -45,8 +45,8 @@ export function MockCreative({ mock, brand, platform }: { mock: Mock; brand: str
       );
     case "event":
       return (
-        <div className="flex overflow-hidden rounded-md border border-line bg-white text-left">
-          <div className="flex w-16 shrink-0 flex-col items-center justify-center bg-forest-mid text-white">
+        <div className="flex overflow-hidden rounded-xl border border-line bg-white text-left">
+          <div className="flex w-16 shrink-0 flex-col items-center justify-center bg-teal text-white">
             <CalendarDays className="size-5" />
             <span className="mt-1 text-[10px] font-semibold uppercase">Live</span>
           </div>
@@ -58,7 +58,7 @@ export function MockCreative({ mock, brand, platform }: { mock: Mock; brand: str
       );
     case "podcast":
       return (
-        <div className="flex items-center gap-3 rounded-md bg-forest p-3 text-left text-white">
+        <div className="flex items-center gap-3 rounded-xl bg-night p-3 text-left text-white">
           <span className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-white/15"><Mic className="size-6" /></span>
           <div className="min-w-0">
             <div className="line-clamp-2 text-sm font-semibold">{mock.headline}</div>
@@ -68,7 +68,7 @@ export function MockCreative({ mock, brand, platform }: { mock: Mock; brand: str
       );
     case "article":
       return (
-        <div className="rounded-md border border-line bg-white p-4 text-left">
+        <div className="rounded-xl border border-line bg-white p-4 text-left">
           <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted"><Newspaper className="size-3" /> {platform}</div>
           <div className="mt-1 font-serif text-lg leading-snug">{mock.headline}</div>
           <p className="mt-1 line-clamp-6 text-xs text-ink/75">{mock.body}</p>
@@ -76,17 +76,17 @@ export function MockCreative({ mock, brand, platform }: { mock: Mock; brand: str
       );
     case "ad":
       return (
-        <div className="rounded-md bg-forest p-4 text-left">
-          <div className="flex items-center gap-1 text-[11px] font-medium text-sage/60"><Megaphone className="size-3" /> Sponsored</div>
-          <div className="mt-1 font-serif text-xl leading-tight text-sage">{mock.headline}</div>
-          <p className="mt-1 line-clamp-6 text-xs text-sage/75">{mock.body}</p>
+        <div className="rounded-xl bg-night p-4 text-left">
+          <div className="flex items-center gap-1 text-[11px] font-medium text-white/55"><Megaphone className="size-3" /> Sponsored</div>
+          <div className="mt-1 font-serif text-xl leading-tight text-paper">{mock.headline}</div>
+          <p className="mt-1 line-clamp-6 text-xs text-white/70">{mock.body}</p>
         </div>
       );
     default:
       return (
-        <div className="rounded-md border border-line bg-white p-3 text-left">
+        <div className="rounded-xl border border-line bg-white p-3 text-left">
           <div className="flex items-center gap-2">
-            <span className="flex size-8 items-center justify-center rounded-full bg-forest-mid text-[11px] font-bold text-white">{initials(brand)}</span>
+            <span className="flex size-8 items-center justify-center rounded-full bg-ink text-[11px] font-bold text-white">{initials(brand)}</span>
             <div className="leading-tight">
               <div className="text-xs font-semibold">{brand}</div>
               <div className="text-[10px] text-muted">{platform} · Sample post</div>
@@ -108,13 +108,13 @@ export function LinkPreview({ url, title, thumb, label = "Real example" }: { url
     host = new URL(url).hostname.replace(/^www\./, "");
   } catch {}
   return (
-    <a href={url} target="_blank" rel="noopener noreferrer nofollow" className="group flex overflow-hidden rounded-md border border-line bg-white text-left transition hover:border-forest-mid">
-      <div className="relative w-24 shrink-0 bg-gradient-to-br from-sage to-sage-deep">
+    <a href={url} target="_blank" rel="noopener noreferrer nofollow" className="group flex overflow-hidden rounded-xl border border-line bg-white text-left transition hover:border-teal">
+      <div className="relative w-24 shrink-0 bg-gradient-to-br from-stone to-stone-deep">
         {thumb && <img src={thumb} alt="" loading="lazy" referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full object-cover" onError={(e) => (e.currentTarget.style.display = "none")} />}
       </div>
       <div className="min-w-0 p-2.5">
-        <div className="text-[11px] font-medium text-forest-mid">{label}</div>
-        <div className="line-clamp-2 text-xs font-medium leading-snug text-ink group-hover:text-forest-mid">{title}</div>
+        <div className="text-[11px] font-medium text-teal-deep">{label}</div>
+        <div className="line-clamp-2 text-xs font-medium leading-snug text-ink group-hover:text-teal-deep">{title}</div>
         <div className="mt-0.5 flex items-center gap-1 text-[10px] text-muted">{host} <ExternalLink className="size-2.5" /></div>
       </div>
     </a>

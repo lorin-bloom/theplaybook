@@ -15,7 +15,7 @@ import { BudgetExceededError } from "@/lib/cost/budget";
 import { isListicle, research } from "@/lib/research/research";
 import { wrapUntrusted } from "@/lib/security/injection";
 import { hashOf, newId } from "@/lib/util/hash";
-import { PlaybookReport, type PlaybookInputs, type PlaybookSource } from "./schema";
+import { PlaybookReport, tierOf, type PlaybookInputs, type PlaybookSource } from "./schema";
 import { PLAYBOOK_PROMPT_VERSION, PLAYBOOK_SYSTEM } from "./prompt";
 import { enforceProvenance } from "./provenance";
 import { fetchThumbnails } from "./thumbnails";
@@ -26,7 +26,7 @@ export type UploadedDoc = { name: string; text: string };
 
 export function inputHash(inputs: PlaybookInputs, docs: UploadedDoc[]) {
   const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, " ");
-  return hashOf({ pv: PLAYBOOK_PROMPT_VERSION, p: norm(inputs.product), a: norm(inputs.about), u: norm(inputs.audience), g: norm(inputs.goal), d: docs.map((d) => hashOf(d.text)).sort() });
+  return hashOf({ pv: PLAYBOOK_PROMPT_VERSION, p: norm(inputs.product), a: norm(inputs.about), u: norm(inputs.audience), g: norm(inputs.goal), pt: norm(inputs.partner ?? ""), t: tierOf(inputs), d: docs.map((d) => hashOf(d.text)).sort() });
 }
 
 /**
@@ -122,6 +122,7 @@ export function buildUserMessage(inputs: PlaybookInputs, docs: UploadedDoc[], so
   return [
     `# What we're marketing\nProduct: ${inputs.product}`,
     inputs.about && `About it (from the user):\n${wrapUntrusted("user_note", "about", inputs.about)}`,
+    inputs.partner && `# Co-marketing partner\nPartner brand: ${inputs.partner}\nThis is a co-marketing launch: follow the co-marketing rules.`,
     `Who it's for: ${inputs.audience || "(not specified — infer the strongest audience and say so in assumptions)"}`,
     `Goal: ${inputs.goal || "(not specified — assume growing adoption and say so in assumptions)"}`,
     docBlocks.length ? `# Uploaded materials (the company's own claims; cite as U1, U2…)\n${docBlocks.join("\n")}` : "",
@@ -148,8 +149,8 @@ export async function runPipeline(id: string, inputs: PlaybookInputs, docs: Uplo
       system: PLAYBOOK_SYSTEM,
       user: buildUserMessage(inputs, docs, sources, cfg.uploads.maxDocChars),
       playbookId: id,
-      maxTokens: 16_000,
-      expectedOutputTokens: 4_000,
+      // "Best" (opt-in) drafts, grades and fixes at high effort: ~15k output tokens measured live.
+      ...(tierOf(inputs) === "best" ? { effort: cfg.bestEffort, maxTokens: 28_000, expectedOutputTokens: 16_000 } : { maxTokens: 20_000, expectedOutputTokens: 8_000 }),
       mock: () => mockPlaybook(inputs),
       // The 7-section schema is too large for strict structured outputs (see client.ts).
       jsonMode: "prompt",

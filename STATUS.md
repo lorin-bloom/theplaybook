@@ -15,8 +15,8 @@ The project was rebuilt at the user's request: GTM Intelligence became **"The Pl
 - Live-verified on 2026-11-11 with a Duolingo Max playbook: about $0.09 total ($0.04 Haiku research with 4 searches, $0.05 for one Sonnet writing call). All 7 sections rendered, with 7 real link thumbnails.
 
 ## Key files
-- `src/lib/playbook/`: `schema.ts` (report contract), `prompt.ts` (system prompt + JSON shape), `generate.ts` (pipeline, dedupe, stale-job handling), `limits.ts` (visitor, daily and monthly caps), `provenance.ts`, `thumbnails.ts`, `examples.ts` (the free ChatGPT Business example), `markdown.ts`.
-- `src/lib/research/`: `research.ts` (2 topic batches, cache, dedupe), `providers.ts` (Tavily, or Anthropic basic web search).
+- `src/lib/playbook/`: `schema.ts` (report contract), `prompt.ts` (system prompt + JSON shape), `launchLibrary.ts` (internal launch library fed to the prompt; never shown), `tagline.ts`, `generate.ts` (pipeline, dedupe, stale-job handling), `limits.ts` (visitor, daily and monthly caps), `provenance.ts`, `thumbnails.ts`, `examples.ts` (the free ChatGPT Business example), `markdown.ts`.
+- `src/lib/research/`: `research.ts` (3 topic batches, cache, dedupe), `providers.ts` (Tavily, or Anthropic basic web search).
 - `src/components/playbook/`: `Form.tsx`, `Board.tsx` (the strategy board), `mocks.tsx` (post, video, email, event and podcast mockups, plus link previews), `Progress.tsx`.
 - `/admin` (Basic auth via `src/middleware.ts` and `ADMIN_PASSWORD`).
 

@@ -6,7 +6,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { eq } from "drizzle-orm";
 import type { z } from "zod";
-import { getConfig, type ModelRole } from "@/lib/config";
+import { getConfig, type Effort, type ModelRole } from "@/lib/config";
 import { getDb, schema } from "@/lib/db";
 import { assertBudget, estimateCost, recordUsage } from "@/lib/cost/budget";
 import { hashOf } from "@/lib/util/hash";
@@ -59,6 +59,8 @@ export type StructuredCall<S extends z.ZodType> = {
    *   tool calls with this much nesting came back as malformed strings in production).
    */
   jsonMode?: "strict" | "prompt";
+  /** Overrides the role's configured effort (e.g. the opt-in "Best" tier). */
+  effort?: Effort;
 };
 
 /** Pulls the outermost JSON object out of a model reply (fallback when it writes JSON as text). */
@@ -76,7 +78,8 @@ export async function callStructured<S extends z.ZodType>(call: StructuredCall<S
   const cfg = getConfig();
   const model = mode === "mock" ? "mock" : cfg.models[call.role];
   const system = `${call.system}\n\n${UNTRUSTED_DATA_POLICY}`;
-  const key = hashOf({ op: call.operation, model, pv: call.promptVersion, system, user: call.user });
+  const effort = call.effort ?? cfg.effort[call.role];
+  const key = hashOf({ op: call.operation, model, pv: call.promptVersion, system, user: call.user, effort });
   const db = await getDb();
 
   const [hit] = await db.select().from(schema.llmCache).where(eq(schema.llmCache.key, key));
@@ -110,7 +113,7 @@ export async function callStructured<S extends z.ZodType>(call: StructuredCall<S
           fallbacks: "default",
           system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
           messages: [{ role: "user", content: user }],
-          output_config: call.jsonMode === "prompt" ? { effort: cfg.effort[call.role] } : { effort: cfg.effort[call.role], format: betaZodOutputFormat(call.schema) },
+          output_config: call.jsonMode === "prompt" ? { effort } : { effort, format: betaZodOutputFormat(call.schema) },
         })
         .finalMessage();
       const u = message.usage;

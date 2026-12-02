@@ -45,12 +45,19 @@ export function getConfig() {
     } satisfies Record<ModelRole, string>,
     effort: {
       research: (env("EFFORT_RESEARCH") ?? "low") as Effort,
+      // Standard plans: keeps the default cost down.
       playbook: (env("EFFORT_PLAYBOOK") ?? "medium") as Effort,
     } satisfies Record<ModelRole, Effort>,
+    /** Opt-in "Best" plans: a deeper draft-grade-fix pass, roughly twice the writing cost. */
+    bestEffort: (env("EFFORT_PLAYBOOK_BEST") ?? "high") as Effort,
     research: {
-      /** Searches per research call when using Anthropic web search (2 calls per playbook). */
+      /**
+       * Fallback searches per Anthropic web-search call. Research runs 3 batches per
+       * playbook (market, examples, people) and each batch sets its own limit (3),
+       * so this applies only to a batch that doesn't.
+       */
       anthropicMaxUses: num("RESEARCH_MAX_USES", 2),
-      /** Results per query when using Tavily. */
+      /** Results per query when using Tavily (queries with a <placeholder> are skipped, so ~4 queries per playbook). */
       tavilyResults: num("TAVILY_RESULTS", 4),
       cacheDays: num("RESEARCH_CACHE_DAYS", 14),
     },

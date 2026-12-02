@@ -23,17 +23,18 @@ export type ResearchTopicKey = "market" | "examples" | "people";
 export type ResearchTopic = { topic: ResearchTopicKey; label: string; instruction: string; queries: string[]; maxUses: number };
 
 /** Builds research batches from PUBLIC inputs only (product + audience). Never the description or documents. */
-export function planQueries(inputs: Pick<PlaybookInputs, "product" | "audience">): ResearchTopic[] {
+export function planQueries(inputs: Pick<PlaybookInputs, "product" | "audience" | "partner">): ResearchTopic[] {
   const product = inputs.product.trim();
+  const partner = inputs.partner?.trim() ?? "";
   const audience = inputs.audience.trim();
   const who = audience || `the people ${product} is for`;
   return [
     {
       topic: "market",
       label: "Researching the market",
-      instruction: `Facts about ${product}: what it is, who makes it, features, pricing, and its main competitors. Also how the company behind ${product} usually launches products — launch events or livestreams, staged rollouts, waitlists, early access for creators or press, past brand campaigns — so the plan can match its real launch style and scale. Also the biggest problems ${who} face. Prefer official and reputable sources.`,
-      queries: [`${product} what it is pricing`, `${product} competitors`, `how does the company behind ${product} launch new products`],
-      maxUses: 3,
+      instruction: `Facts about ${product}: what it is, who makes it, features, pricing, and its main competitors. Also how the company behind ${product} usually launches products — launch events or livestreams, staged rollouts, waitlists, early access for creators or press, past brand campaigns — so the plan can match its real launch style and scale. Also the biggest problems ${who} face.${partner ? ` Also facts about ${partner}: what it is, who its audience is, and its past brand partnerships or collaborations.` : ""} Prefer official and reputable sources.`,
+      queries: [`${product} what it is pricing`, `${product} competitors`, `how does the company behind ${product} launch new products`, ...(partner ? [`${partner} brand partnerships collaborations`] : [])],
+      maxUses: partner ? 4 : 3,
     },
     {
       topic: "examples",

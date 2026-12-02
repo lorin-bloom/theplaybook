@@ -4,20 +4,28 @@
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
-  --color-forest: #143528;
-  --color-forest-deep: #0d261c;
-  --color-forest-mid: #2c6149;
-  --color-sage: #e2eadd;
-  --color-sage-deep: #cfdbc9;
-  --color-paper: #f3f6f0;
-  --color-lime: #cdf04a;
-  --color-ink: #10231a;
-  --color-muted: #55685d;
-  --color-line: #cdd8c8;
+
+  /* Editorial neutrals carry the page; teal is the one accent, used sparingly. */
+  --color-ink: #121417;
+  --color-paper: #f7f6f2;
   --color-panel: #ffffff;
-  --color-canvas: #f3f6f0;
-  --color-brand: #2c6149;
-  --color-brand-soft: #e2eadd;
+  --color-stone: #ecebe5;
+  --color-stone-deep: #dedcd3;
+  --color-line: #e2e0d8;
+  --color-muted: #6c6f74;
+  --color-night: #111316;
+  --color-night-2: #1b1e23;
+  --color-teal: #0f7c78;
+  --color-teal-deep: #0a5e5b;
+  --color-teal-soft: #dcefec;
+  --color-teal-bright: #6fd3c8;
+  /* Warm counterweight, only for risks and warnings. */
+  --color-clay: #b9583b;
+  --color-clay-soft: #f6e4dc;
+
+  --color-canvas: var(--color-paper);
+  --color-brand: var(--color-teal);
+  --color-brand-soft: var(--color-teal-soft);
 }
 
 html,
@@ -38,21 +46,22 @@ body {
 }
 
 ::selection {
-  background: var(--color-lime);
+  background: var(--color-teal-soft);
   color: var(--color-ink);
 }
 
-.route-draw {
-  stroke-dashoffset: 0;
-  animation: route-draw 1.8s cubic-bezier(0.4, 0, 0.1, 1);
+/* Gentle rise-in for page sections and pitch cards. */
+.rise {
+  animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.1, 1) both;
 }
-@keyframes route-draw {
+@keyframes rise {
   from {
-    stroke-dashoffset: 1;
+    opacity: 0;
+    transform: translateY(10px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .route-draw {
+  .rise {
     animation: none;
   }
 }

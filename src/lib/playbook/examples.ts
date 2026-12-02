@@ -9,12 +9,13 @@ import type { PlaybookReport, PlaybookSource } from "./schema";
 import { DEMO_SOURCES } from "./exampleSources";
 import { fetchThumbnails } from "./thumbnails";
 
-export const EXAMPLE_VERSION = "example-v9";
+export const EXAMPLE_VERSION = "example-v10";
 
 /** Which research bucket each example source belongs to (same rules as generated playbooks). */
 const EXAMPLE_TOPICS: Record<string, string> = { S13: "examples", S14: "examples", S15: "examples", S4: "people", S11: "people", S16: "people", S17: "people", S21: "people", S22: "people" };
 
 const v = (text: string, ...sourceRefs: string[]) => ({ text, status: "verified" as const, sourceRefs });
+const sup = (text: string, ...sourceRefs: string[]) => ({ text, status: "supported" as const, sourceRefs });
 
 const chatgptBusiness: PlaybookReport = {
   productName: "ChatGPT Business",
@@ -59,16 +60,24 @@ const chatgptBusiness: PlaybookReport = {
     steps: ["Collect owners’ real someday notes over the holidays", "Put the best on billboards in their own handwriting", "Start them all on one Monday, and cross them out in public"],
     inspirationRef: "S13",
     inspirationNote: "Google showed owners’ everyday tasks getting done. Show the big one they never got to.",
+    gap: sup("Google and Microsoft show owners using AI for everyday tasks and daily problems. Nobody is selling the big idea owners never start.", "S13", "S14"),
+    alternatives: {
+      focused: "Skip the billboards: run only the Monday workshops in ten cities and turn every started idea into a case study.",
+      ambitious: "Make “Someday Day” a national moment: every participating business starts its idea the same Monday, shown on a live map.",
+      whyThisWins: "It turns a private wish into public proof at OpenAI’s scale, and shows what the product does without explaining AI.",
+    },
+    check: { risk: "Owners may not want their unfinished ambitions shown in public.", signal: "Someday notes submitted per day in the first week lists open." },
   },
   launch: {
     moment: "Someday, live: ten small businesses start the idea they’ve been putting off, together, on one livestream.",
-    when: "Monday, January 4",
+    when: "L-day: the first Monday after the holidays",
     hype: [
-      { when: "Small Business Saturday", move: "Handwritten billboards appear: “Someday we’ll open on Sundays.” No logo, no explanation." },
-      { when: "Mid-December", move: "Owners post their own someday lists. Creators get early access and each adopt one." },
-      { when: "January 4", move: "Every billboard changes to “Someday is Monday,” then gets crossed out as teams finish." },
+      { when: "L-35", move: "Handwritten billboards appear: “Someday we’ll open on Sundays.” No logo, no explanation." },
+      { when: "L-21", move: "Owners post their own someday lists. Creators get early access and each adopt one." },
+      { when: "L-day", move: "Every billboard changes to “Someday is Monday,” then gets crossed out as teams finish." },
     ],
     post: "Sell the hot sauce online.\nOpen on Sundays.\nFinally fix the price list.\n\nSomeday is Monday.\n\nYour people and everything they know, finally working from the same page. ChatGPT Business, live now.",
+    check: { risk: "A livestream of real work can stall or look staged.", signal: "Livestreamed teams still active in their workspace at L+7." },
   },
   channels: [
     {
@@ -77,12 +86,13 @@ const chatgptBusiness: PlaybookReport = {
       tactic: "Share one real someday a day, invite owners to reply with theirs, then follow ten of them from start to finish.",
       format: "Photo of the note, then daily clips",
       audience: "Founders, owners and the AI crowd",
-      cadence: "Daily from mid-December",
+      cadence: "Daily from L-21",
       kpi: "Someday lists shared → team trials",
       mock: { kind: "social_post", headline: "“Someday we’ll sell the hot sauce online.”", body: "On the Ruiz family’s fridge since 2019. This Monday all four of them start, in one ChatGPT workspace.\nWhat’s been on your fridge the longest?" },
       exampleRef: null,
       exampleNote: "",
       steps: ["Post the note in the owner’s handwriting", "Show the team deciding, and what ChatGPT handled", "Post the crossed-out note when it’s real"],
+      check: { risk: "Reads as a gimmick if no idea visibly moves forward.", signal: "Replies that share an owner’s own someday, per post." },
     },
     {
       platform: "Streaming TV and billboards",
@@ -90,12 +100,13 @@ const chatgptBusiness: PlaybookReport = {
       tactic: "Run each billboard in the owner’s own neighborhood and one film nationally, so the idea feels both local and big.",
       format: "Billboards + 60-second film",
       audience: "Owners of 2–50 person businesses",
-      cadence: "Late November to February",
+      cadence: "L-35 to L+45",
       kpi: "Unaided recall of ChatGPT Business",
       mock: { kind: "long_video", headline: "Someday. Someday. Someday. Monday.", body: "Notes on fridges, receipts and napkins. An alarm goes off. A family turns on the kitchen lights and gets started. Logo early, barely any text." },
       exampleRef: "S14",
       exampleNote: "Copilot put a shop owner’s daily problem on screen. Show the dream behind it.",
       steps: ["Show the brand by second five to protect recall", "Use owners’ real handwriting and real places", "Test with viewers before buying national"],
+      check: { risk: "Unbranded teaser billboards get credited to someone else.", signal: "Branded search lift in launch week in billboard cities." },
     },
     {
       platform: "Hands-on workshops",
@@ -103,12 +114,13 @@ const chatgptBusiness: PlaybookReport = {
       tactic: "Three-hour Monday sessions in ten cities where owners bring a teammate and one idea, and leave with it started.",
       format: "In person, 20 teams each",
       audience: "Owners and their teams",
-      cadence: "Mondays in January",
+      cadence: "Mondays, L-day to L+28",
       kpi: "Workspaces active 30 days later",
       mock: { kind: "event", headline: "Bring your someday. Start it by lunch.", body: "Three hours, your real idea, a teammate, and people who’ll help you build it in one shared workspace." },
       exampleRef: null,
       exampleNote: "",
       steps: ["Ask for one idea at sign-up", "Connect the apps and files it needs, in the room", "Leave with the first piece done and the rest planned"],
+      check: { risk: "Three hours may not be enough to start a real idea.", signal: "Teams that add a third person to the workspace within 7 days." },
     },
   ],
   collaborators: [
@@ -131,27 +143,29 @@ const chatgptBusiness: PlaybookReport = {
       "Be clear about what the team decided and made, and what ChatGPT handled.",
     ],
     evidence: [v("58% of U.S. small businesses report using generative AI in 2025.", "S5")],
+    check: { risk: "Reads as an ad dressed up as a survey.", signal: "Pickups that quote owners’ lists rather than the product." },
   },
   gamePlan: {
     actions: [
-      { action: "Collect 1,000 someday lists before December 15", why: "The lists feed the billboards, the report and the cast." },
+      { action: "Collect 1,000 someday lists by L-21", why: "The lists feed the billboards, the report and the cast." },
       { action: "Choose ten teams and film the week they start", why: "Real work is the proof." },
       { action: "Use the plan’s ad credits to find each idea its first customers", why: "Connects starting the idea to selling it." },
     ],
     timeline: [
-      { when: "Late November", focus: "Unbranded notes go up, lists open" },
-      { when: "December", focus: "Creators adopt ideas, ten teams chosen" },
-      { when: "January", focus: "Live launch, Monday workshops, notes crossed out" },
+      { when: "L-35 to L-22", focus: "Unbranded notes go up, lists open" },
+      { when: "L-21 to L-1", focus: "Creators adopt ideas, ten teams chosen" },
+      { when: "L-day to L+30", focus: "Live launch, Monday workshops, notes crossed out" },
     ],
     kpis: [
-      { name: "Someday lists shared", target: "10,000 by January 4 (hypothesis)" },
+      { name: "Someday lists shared", target: "10,000 by L-day (hypothesis)" },
       { name: "New workspaces with 3+ active people at day 30", target: "+15% vs. baseline (hypothesis)" },
-      { name: "Ideas crossed out in public", target: "500 by the end of March (hypothesis)" },
+      { name: "Ideas crossed out in public", target: "500 by L+90 (hypothesis)" },
     ],
   },
+  tracks: [],
   assumptions: [
     "Concept demo: these recommendations are independent ideas, not OpenAI plans.",
-    "Written as if ChatGPT Business were launching this January.",
+    "Written as if ChatGPT Business were launching right after the holidays.",
     "Owners, notes, posts and ads shown are illustrative. Real ones would need casting and consent. Ad credits depend on country and workspace.",
   ],
 };

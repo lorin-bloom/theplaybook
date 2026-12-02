@@ -26,6 +26,8 @@ export async function POST(req: Request) {
       about: form.get("about") ?? "",
       audience: form.get("audience") ?? "",
       goal: form.get("goal") ?? "",
+      partner: (form.get("partner") as string | null)?.trim() || undefined,
+      tier: form.get("tier") === "best" ? "best" : "standard",
     });
     if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0].message }, { status: 400 });
 
