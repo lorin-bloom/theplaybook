@@ -12,7 +12,7 @@ const CONTENTS = [
   ["The campaign", "One recommended route, two alternatives, and why it wins."],
   ["Launch moment", "The day it all builds to, counted from L-30."],
   ["Activations", "Three channels, each with a mock creative."],
-  ["Partners & talent", "The partner brand, creators and communities, with the ask."],
+  ["Partners & talent", "Creators, communities and potential partners, with the ask."],
   ["Earned media", "The headline we want and who to pitch."],
   ["Plan & KPIs", "What to do next and how you’ll know it’s working."],
 ];
@@ -24,7 +24,7 @@ export default function Home() {
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 py-6 sm:px-8">
         <Wordmark />
         <div className="flex items-center gap-6 text-[13.5px]">
-          <span className="hidden text-muted md:inline">AI launch & co-marketing studio</span>
+          <span className="hidden text-muted md:inline">AI launch strategy studio</span>
           {example && (
             <Link href={`/p/${example.id}`} className="group inline-flex items-center gap-1 text-ink/80 transition hover:text-teal-deep">
               See an example pitch <ArrowUpRight className="size-3.5 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
@@ -36,11 +36,11 @@ export default function Home() {
       <main className="mx-auto w-full max-w-6xl flex-1 px-5 sm:px-8">
         <section className="grid items-end gap-x-16 gap-y-6 pb-10 pt-8 sm:pt-14 lg:grid-cols-[1.1fr_1fr]">
           <div>
-            <p className="mb-5 font-mono text-[11px] uppercase tracking-[0.2em] text-teal">AI co-marketing studio</p>
+            <p className="mb-5 font-mono text-[11px] uppercase tracking-[0.2em] text-teal">AI launch strategy studio</p>
             <h1 className="text-balance font-serif text-[3.1rem] leading-[0.95] tracking-[-0.035em] sm:text-[4.6rem]">
-              Pair a brand.
+              Launch your product.
               <br />
-              <em className="text-ink/45">Pitch the launch.</em>
+              <em className="text-ink/45">Make your mark.</em>
             </h1>
           </div>
           <p className="max-w-[46ch] text-[16.5px] leading-relaxed text-ink/70 lg:pb-2">{TAGLINE}</p>

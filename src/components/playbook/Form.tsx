@@ -1,18 +1,13 @@
 "use client";
-/**
- * The brand-pairing composer: your product × an optional partner brand, who
- * it's for and the goal, optional context and documents, and an opt-in
- * "Best" pass. Posts the same multipart form the API has always taken.
- */
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, ChevronDown, Loader2, Paperclip, X } from "lucide-react";
 import { cx } from "@/components/ui";
 
-const QUICK_STARTS: { product: string; partner?: string; audience: string; goal: string }[] = [
-  { product: "Duolingo Max", partner: "Spotify", audience: "Adults learning a language for travel", goal: "Grow paid subscriptions" },
+const QUICK_STARTS: { product: string; audience: string; goal: string }[] = [
+  { product: "Duolingo Max", audience: "Adults learning a language for travel", goal: "Grow paid subscriptions" },
   { product: "Linear", audience: "Engineering and product teams at startups", goal: "Win teams moving off Jira" },
-  { product: "Oatly", partner: "IKEA", audience: "Young urban households", goal: "Make plant milk the default at home" },
+  { product: "Oatly", audience: "Young urban households", goal: "Make plant milk the default at home" },
   { product: "Claude Code", audience: "Professional developers", goal: "Grow paid team adoption" },
 ];
 
@@ -22,7 +17,6 @@ export function PlaybookForm() {
   const [error, setError] = useState<string | null>(null);
   const [files, setFiles] = useState<File[]>([]);
   const [product, setProduct] = useState("");
-  const [partner, setPartner] = useState("");
   const [audience, setAudience] = useState("");
   const [goal, setGoal] = useState("");
   const [tier, setTier] = useState<"standard" | "best">("standard");
@@ -53,13 +47,11 @@ export function PlaybookForm() {
     }
   }
 
-  const paired = partner.trim().length > 0;
-
   return (
     <div>
       <form onSubmit={submit} className="rise overflow-hidden rounded-2xl border border-line bg-panel shadow-[0_1px_0_rgba(0,0,0,0.04),0_30px_70px_-40px_rgba(17,19,22,0.35)]">
-        {/* The pairing */}
-        <div className="grid items-stretch gap-3 p-3 md:grid-cols-[1fr_auto_1fr]">
+        {/* Product */}
+        <div className="p-3">
           <BrandTile label="Your product" hint="Required" htmlFor="f-product">
             <input
               id="f-product"
@@ -75,22 +67,7 @@ export function PlaybookForm() {
               placeholder="Your product"
             />
           </BrandTile>
-          <div className="relative z-10 -my-7 flex items-center justify-center md:my-0 md:px-1" aria-hidden>
-            <span className={cx("flex size-12 items-center justify-center rounded-full border font-serif text-2xl transition duration-300", paired ? "rotate-90 border-teal bg-teal text-white" : "border-line bg-panel text-ink/40")}>×</span>
-          </div>
-          <BrandTile label="Pair with a brand" hint="Optional" htmlFor="f-partner">
-            <input
-              id="f-partner"
-              name="partner"
-              maxLength={120}
-              value={partner}
-              onChange={(e) => setPartner(e.target.value)}
-              autoComplete="off"
-              className="w-full bg-transparent font-serif text-[2rem] leading-tight tracking-[-0.02em] text-ink outline-none placeholder:text-ink/25 sm:text-[2.4rem]"
-              placeholder="A partner brand"
-            />
-            <p className="mt-1 text-[12.5px] text-muted">{paired ? "We’ll pitch a co-marketing launch." : "Leave empty for a solo launch."}</p>
-          </BrandTile>
+
         </div>
 
         {/* Audience and goal */}
@@ -162,7 +139,7 @@ export function PlaybookForm() {
           </fieldset>
           <button disabled={busy} className="group inline-flex h-[3.25rem] items-center justify-center gap-2.5 whitespace-nowrap rounded-xl bg-ink px-6 text-[15px] font-medium text-paper transition hover:bg-teal-deep active:translate-y-px disabled:opacity-70">
             {busy && <Loader2 className="size-4 animate-spin" />}
-            {busy ? "Starting…" : paired ? "Draft the co-marketing pitch" : "Draft the launch pitch"}
+            {busy ? "Starting…" : "Draft the launch pitch"}
             {!busy && <ArrowRight className="size-4 text-teal-bright transition group-hover:translate-x-1" />}
           </button>
         </div>
@@ -170,15 +147,14 @@ export function PlaybookForm() {
       </form>
 
       <div className="mt-4 flex flex-wrap items-center gap-2 text-[13px]">
-        <span className="text-muted">Try a pairing</span>
+        <span className="text-muted">Try an example</span>
         {QUICK_STARTS.map((q) => (
           <button
             key={q.product}
             type="button"
-            aria-label={q.partner ? `Try ${q.product} paired with ${q.partner}` : `Try ${q.product}`}
+            aria-label={`Try ${q.product}`}
             onClick={() => {
               setProduct(q.product);
-              setPartner(q.partner ?? "");
               setAudience(q.audience);
               setGoal(q.goal);
               productRef.current?.focus();
@@ -186,8 +162,6 @@ export function PlaybookForm() {
             className="rounded-full border border-line bg-panel px-3 py-1 text-ink/80 transition hover:border-teal hover:text-teal-deep"
           >
             {q.product}
-            {q.partner && <span className="text-ink/40"> × </span>}
-            {q.partner}
           </button>
         ))}
       </div>

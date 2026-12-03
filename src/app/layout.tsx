@@ -7,8 +7,8 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 const newsreader = Newsreader({ variable: "--font-newsreader", subsets: ["latin"], style: ["normal", "italic"], axes: ["opsz"] });
 
 export const metadata: Metadata = {
-  title: "The GTM Playbook — AI launch & co-marketing studio",
-  description: "Original go-to-market plans built on research into your market, grounded in what made the best AI product launches of the last two years work. Pair a brand, get a launch pitch.",
+  title: "The GTM Playbook — AI launch strategy studio",
+  description: "Original go-to-market plans built on research into your market, grounded in what made the best AI product launches of the last two years work. Turn your product into a launch plan.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
